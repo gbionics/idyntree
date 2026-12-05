@@ -500,7 +500,7 @@ bool addVisualPropertiesToModel(
                 const std::filesystem::path meshPath(meshFile);
                 if (!meshPath.empty() && !hasScheme && meshPath.is_relative())
                 {
-                    mesh->setFilename((modelDir / meshPath).lexically_normal().string());
+                    mesh->setFilename((modelDir / meshPath).lexically_normal().generic_string());
                 }
             }
             modelGeometries.getLinkSolidShapes()[idyntreeLinkIndex].push_back(solidShape);
