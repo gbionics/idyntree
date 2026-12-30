@@ -1318,14 +1318,24 @@ public:
      * This method computes \f$M(q) \dot{\nu} + C(q, \nu) \nu + G(q) - \sum_{L \in \mathcal{L}}
      * J_L^T \mathrm{f}_L^x \in \mathbb{R}^{6+n_{DOF}}\f$.
      *
-     * The semantics of baseFrameAcc, the base part of baseForceAndJointTorques
-     * and of the elements of linkExtWrenches depend of the chosen FrameVelocityRepresentation .
+     * The semantics of `baseFrameAcc` and the base part of `baseForceAndJointTorques` depend on
+     * the chosen `FrameVelocityRepresentation`.
+     *
+     * @anchor linkExtForcesFrameConvention
+     * For each link, the force and torque components of `linkExtForces(i)` use the following axes
+     * and torque reference point.
+     *
+     * | `FrameVelocityRepresentation` | Force and torque axes | Torque reference point |
+     * |:------------------------------:|:--------------|:-----------------------|
+     * | `BODY_FIXED_REPRESENTATION` | Link frame | Link frame origin |
+     * | `INERTIAL_FIXED_REPRESENTATION` | World (inertial) frame | World (inertial) frame origin |
+     * | `MIXED_REPRESENTATION` | World (inertial) frame | Link frame origin |
      *
      * The state is the one given set by the setRobotState method.
      *
      * @param[in] baseFrameAcc the acceleration of the base frame
      * @param[in] s_ddot the accelerations of the joints
-     * @param[in] linkExtForces the external wrenches excerted by the environment on the model
+     * @param[in] linkExtForces the external wrenches exerted by the environment on the model
      * @param[out] baseForceAndJointTorques the output generalized torques
      * @return true if all went well, false otherwise
      */
@@ -1340,14 +1350,16 @@ public:
      * This method computes \f$M(q) \dot{\nu} + C(q, \nu) \nu + G(q) - \sum_{L \in \mathcal{L}}
      * J_L^T \mathrm{f}_L^x \in \mathbb{R}^{6+n_{DOF}}\f$.
      *
-     * The semantics of baseFrameAcc, the base part of baseForceAndJointTorques
-     * and of the elements of linkExtWrenches depend of the chosen FrameVelocityRepresentation .
+     * The semantics of `baseFrameAcc` and the base part of `baseForceAndJointTorques` are the same
+     * as in the vector overload. The `linkExtForces` frame and torque reference-point convention
+     * is documented at
+     * @ref linkExtForcesFrameConvention "external wrench conventions".
      *
      * The state is the one given set by the setRobotState method.
      *
      * @param[in] baseFrameAcc the acceleration of the base frame
      * @param[in] s_ddot the accelerations of the joints
-     * @param[in] linkExtForces the external wrenches excerted by the environment on the model
+     * @param[in] linkExtForces the external wrenches exerted by the environment on the model
      * @param[out] baseForceAndJointTorques the output generalized torques
      * @warning the Span objects should point an already existing memory. Memory allocation and
      * resizing cannot be achieved with this kind of objects.
@@ -1362,6 +1374,10 @@ public:
      * This method is similar to inverseDynamics, but provides as an additional output the internal
      * 6D force/torques (aka wrenches) excerted by the two links connected to each joint, in the
      * linkInternalWrenches argument.
+     *
+     * The input `linkExtForces` uses the `FrameVelocityRepresentation`-dependent axes and torque
+     * reference points documented at
+     * @ref linkExtForcesFrameConvention "external wrench conventions".
      *
      * The `linkInternalWrenches` is a container of \f$n_{L}\f$ (number of links) 6D Force/Torques,
      * one associated to each link. In particular, if the link \f$L\f$ is the link with index
@@ -1482,11 +1498,16 @@ public:
      * external force, consistently with how the generalized external forces are computed in the
      * KinDynComputations::inverseDynamics method.
      *
-     * The semantics of the base part of generalizedExternalForces
-     * and of the elements of linkExtWrenches depend of the chosen FrameVelocityRepresentation .
+     * The semantics of the base part of `generalizedExternalForces` depend on the chosen
+     * `FrameVelocityRepresentation`.
+     *
+     * The input `linkExtForces` uses the `FrameVelocityRepresentation`-dependent axes and torque
+     * reference points documented at
+     * @ref linkExtForcesFrameConvention "external wrench conventions".
      *
      * The state is the one given set by the setRobotState method.
      *
+     * @param[in] linkExtForces the external wrenches applied by the environment to each link
      * @param[out] generalizedExternalForces the output external generalized forces
      * @return true if all went well, false otherwise
      */
