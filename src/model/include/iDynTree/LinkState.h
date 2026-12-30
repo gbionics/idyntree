@@ -45,14 +45,14 @@ public:
 /**
  * Vector of wrenches connected in some way to the link of a model.
  *
- * It is used to model both the total external wrench
- * acting on a  link (LinkExternalWrenches), or the internal wrenches
- * that a link excerts on his parent (given a Traversal)
- * computed as a by product by the dynamic loop of the RNEA ( RNEADynamicPhase ).
+ * It stores either the net external wrench acting on each link (LinkNetExternalWrenches)
+ * or the internal wrenches computed by RNEADynamicPhase for a given Traversal.
  *
- * In both cases the Wrench corresponding to the link with LinkIndex i
- * is always expressed with the orientation of the link frame and with
- * respect to the link frame origin.
+ * Unless the consuming API specifies otherwise, a Wrench for link i is expressed in the link frame
+ * and with respect to the link frame origin. KinDynComputations methods taking
+ * LinkNetExternalWrenches use the selected FrameVelocityRepresentation to define the input wrench
+ * axes and torque reference point. See
+ * @ref linkExtForcesFrameConvention "external wrench conventions".
  */
 class LinkWrenches
 {
@@ -94,12 +94,14 @@ public:
 };
 
 /**
- * Vector of the sum of all the  external wrenches excerted on each link.
+ * Vector of the sum of all external wrenches exerted on each link.
  *
  * The wrench returned by operator(i) is the sum of all external wrenches
  * (thus excluding the wrench applied on the link by other links in the model)
- * that the environment applies on the link $i$, expressed (
- * both orientation and point) with respect to the reference frame of link i.
+ * that the environment applies on link i. When used as `linkExtForces` in
+ * KinDynComputations, its force and torque axes and the point about which torque is taken depend
+ * on the selected FrameVelocityRepresentation. See
+ * @ref linkExtForcesFrameConvention "external wrench conventions".
  */
 typedef LinkWrenches LinkNetExternalWrenches;
 
