@@ -1874,6 +1874,8 @@ bool KinDynComputations::getFrameFreeFloatingJacobian(const std::string& frameNa
 bool KinDynComputations::getFrameFreeFloatingJacobian(const FrameIndex frameIndex,
                                                       MatrixDynSize& outJacobian)
 {
+    outJacobian.resize(6, pimpl->m_robot_model.getNrOfDOFs() + 6);
+
     return getFrameFreeFloatingJacobian(frameIndex, MatrixView<double>(outJacobian));
 }
 
