@@ -21,6 +21,12 @@ bool FreeFloatingJacobianUsingLinkPos(const Model& model,
                                       const Transform& baseFrame_X_jacobBaseFrame,
                                       const MatrixView<double>& jacobian)
 {
+    const std::ptrdiff_t expectedCols = static_cast<std::ptrdiff_t>(model.getNrOfDOFs()) + 6;
+    if (jacobian.rows() != 6 || jacobian.cols() != expectedCols)
+    {
+        return false;
+    }
+
     // We zero the jacobian
     toEigen(jacobian).setZero();
 

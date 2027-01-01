@@ -631,6 +631,47 @@ void testAbsoluteJacobiansAndFrameBiasAcc(KinDynComputations& dynComp)
     ASSERT_EQUAL_VECTOR(frameAcc, frameAccJac);
 }
 
+void testFrameFreeFloatingJacobianResizesOutput(const std::string& modelFilePath)
+{
+    iDynTree::KinDynComputations dynComp;
+    iDynTree::ModelLoader mdlLoader;
+    bool ok = mdlLoader.loadModelFromFile(modelFilePath);
+    ASSERT_IS_TRUE(ok);
+    ok = dynComp.loadRobotModel(mdlLoader.model());
+    ASSERT_IS_TRUE(ok);
+
+    setRandomState(dynComp);
+
+    const size_t nrOfDofs = dynComp.getNrOfDegreesOfFreedom();
+    const FrameIndex frame = 0;
+
+    MatrixDynSize expected(6, 6 + nrOfDofs);
+    ok = dynComp.getFrameFreeFloatingJacobian(frame, expected);
+    ASSERT_IS_TRUE(ok);
+
+    MatrixDynSize defaultSized;
+    ok = dynComp.getFrameFreeFloatingJacobian(frame, defaultSized);
+    ASSERT_IS_TRUE(ok);
+    ASSERT_IS_TRUE(defaultSized.rows() == 6);
+    ASSERT_IS_TRUE(defaultSized.cols() == 6 + nrOfDofs);
+    ASSERT_EQUAL_MATRIX(defaultSized, expected);
+
+    MatrixDynSize wrongSized(1, 1);
+    ok = dynComp.getFrameFreeFloatingJacobian(frame, wrongSized);
+    ASSERT_IS_TRUE(ok);
+    ASSERT_IS_TRUE(wrongSized.rows() == 6);
+    ASSERT_IS_TRUE(wrongSized.cols() == 6 + nrOfDofs);
+    ASSERT_EQUAL_MATRIX(wrongSized, expected);
+
+    const std::string frameName = dynComp.getFrameName(frame);
+    MatrixDynSize byName;
+    ok = dynComp.getFrameFreeFloatingJacobian(frameName, byName);
+    ASSERT_IS_TRUE(ok);
+    ASSERT_IS_TRUE(byName.rows() == 6);
+    ASSERT_IS_TRUE(byName.cols() == 6 + nrOfDofs);
+    ASSERT_EQUAL_MATRIX(byName, expected);
+}
+
 void testInverseDynamicsWithInternalJointForceTorques(KinDynComputations& dynComp)
 {
     // Comute inverseDynamicsWithInternalJointForceTorques
@@ -1721,6 +1762,7 @@ int main()
     testSparsityPatternAllRepresentations("threeLinks.urdf");
     testSparsityPatternAllRepresentations("bigman.urdf");
     testSparsityPatternAllRepresentations("icub_skin_frames.urdf");
+    testFrameFreeFloatingJacobianResizesOutput(getAbsModelPath("twoLinks.urdf"));
 
     // Test kinetic energy consistency on random models with various joint types
     // (including revolute, spherical, and others)
